@@ -1,98 +1,189 @@
+# AI Content Moderator API
+
 <p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
+  <img src="https://nestjs.com/img/logo-small.svg" width="120" alt="NestJS Logo" />
 </p>
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
-
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
+<p align="center">
+  A robust API for content moderation using AI, built with NestJS, Prisma, and BullMQ.
 </p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
 
 ## Description
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+The AI Content Moderator API is a scalable, modular application designed to moderate text and image content using advanced AI models like Gemini and Claude. It supports asynchronous processing, JWT-based authentication with Role-Based Access Control (RBAC), rate limiting, and real-time analytics. The system ensures high performance and security for handling large volumes of content submissions.
 
-## Project setup
+## Features
 
+- **Modular Architecture**: Clean separation of concerns with dedicated modules for authentication, submissions, AI processing, reviews, and analytics.
+- **Asynchronous Processing**: Leverages BullMQ for background job processing of AI moderation tasks, ensuring non-blocking API responses.
+- **AI Integration**: Supports multi-modal content analysis (text and images) with retry logic and exponential backoff for reliable AI service calls.
+- **Authentication & Authorization**: JWT-based auth with RBAC for user roles (USER, MODERATOR, ADMIN).
+- **Rate Limiting**: Redis-backed throttling based on user tiers (Free, Pro, Enterprise).
+- **Database**: PostgreSQL with Prisma ORM for efficient data management.
+- **Security**: Password hashing, CORS, Helmet for security headers, and environment-based configuration.
+- **Testing**: Comprehensive unit and E2E tests.
+- **Docker Support**: Easy deployment with Docker Compose for development and production environments.
+- **Swagger Documentation**: Auto-generated API docs at `/api`.
+
+## Installation
+
+### Prerequisites
+
+- Node.js (v18 or higher)
+- npm or yarn
+- PostgreSQL
+- Redis
+- Docker (optional, for containerized setup)
+
+### Local Setup
+
+1. **Clone the repository**:
+   ```bash
+   git clone <repository-url>
+   cd ai-content-moderator
+   ```
+
+2. **Install dependencies**:
+   ```bash
+   npm install
+   ```
+
+3. **Set up environment variables**:
+   Create a `.env` file in the root directory:
+   ```
+   DATABASE_URL="postgresql://user:password@localhost:5432/ai_content_moderator"
+   REDIS_HOST=localhost
+   REDIS_PORT=6379
+   JWT_SECRET=your-jwt-secret
+   PORT=8080
+   NODE_ENV=development
+   ```
+
+4. **Set up the database**:
+   ```bash
+   npx prisma migrate dev
+   npx prisma generate
+   ```
+
+5. **Run the application**:
+   ```bash
+   npm run start:dev
+   ```
+   The API will be available at `http://localhost:8080`.
+
+### Docker Setup
+
+For development:
 ```bash
-$ npm install
+npm run docker:dev:build
+npm run docker:dev
 ```
 
-## Compile and run the project
-
+For production:
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm run docker:prod:build
+npm run docker:prod
 ```
 
-## Run tests
+## Usage
 
+### API Endpoints
+
+The API provides the following key endpoints:
+
+- **Authentication**:
+  - `POST /auth/login` - User login
+  - `POST /auth/register` - User registration
+
+- **Submissions**:
+  - `POST /submissions/text` - Submit text for moderation
+  - `POST /submissions/image` - Submit image URL for moderation
+  - `GET /submissions/:id` - Get submission status and results
+  - `PATCH /submissions/:id/review` - Manual review (Moderator/Admin only)
+
+- **Analytics**:
+  - `GET /analytics/summary` - Get moderation statistics
+
+### Example Usage
+
+**Submit Text for Moderation**:
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+curl -X POST http://localhost:8080/submissions/text \
+  -H "Authorization: Bearer <jwt-token>" \
+  -H "Content-Type: application/json" \
+  -d '{"content": "This is some text to moderate."}'
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+**Response**:
+```json
+{
+  "id": "uuid",
+  "status": "PENDING",
+  "createdAt": "2023-01-01T00:00:00.000Z"
+}
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+**Get Moderation Result** (after processing):
+```bash
+curl -X GET http://localhost:8080/submissions/uuid \
+  -H "Authorization: Bearer <jwt-token>"
+```
 
-## Resources
+**Response**:
+```json
+{
+  "id": "uuid",
+  "status": "COMPLETED",
+  "result": {
+    "toxicity": 0.1,
+    "sentiment": "neutral",
+    "category": "safe",
+    "confidence": 0.95
+  },
+  "updatedAt": "2023-01-01T00:01:00.000Z"
+}
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+### API Documentation
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+Full API documentation is available via Swagger at `http://localhost:8080/api` when the server is running.
 
-## Support
+## Testing
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+```bash
+# Run unit tests
+npm run test
 
-## Stay in touch
+# Run E2E tests
+npm run test:e2e
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+# Run tests with coverage
+npm run test:cov
+```
+
+## Contributing
+
+We welcome contributions! Please follow these guidelines:
+
+1. **Code Standards**: Use TypeScript with strict typing. Follow the naming conventions (kebab-case for files, PascalCase for classes, camelCase for functions/variables).
+2. **Validation**: Use `class-validator` and `class-transformer` for all DTOs.
+3. **Modularity**: Place new features in dedicated modules under `src/modules/`.
+4. **Asynchronous Processing**: Any AI-related tasks must be processed asynchronously via BullMQ.
+5. **Security**: Implement proper authentication and authorization. Never hardcode secrets.
+6. **Testing**: Write unit tests for services and E2E tests for critical paths.
+7. **Documentation**: Annotate controllers with `@ApiTags` and `@ApiOperation` for Swagger docs.
+
+### Development Workflow
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/your-feature`
+3. Make your changes
+4. Run tests: `npm run test`
+5. Format code: `npm run format`
+6. Lint code: `npm run lint`
+7. Submit a pull request
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+This project is unlicensed (UNLICENSED).
+
